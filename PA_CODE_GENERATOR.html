@@ -1,0 +1,2994 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Regenix HMO — PA Code Generation System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --blue: #4342FF;
+    --blue-light: #EEEEFF;
+    --blue-mid: #C5C4FF;
+    --green: #AEED4B;
+    --green-dark: #7DC22A;
+    --green-light: #F2FDDF;
+    --black: #0A0A0A;
+    --gray-900: #1A1A1A;
+    --gray-700: #444444;
+    --gray-500: #888888;
+    --gray-300: #CCCCCC;
+    --gray-100: #F5F5F5;
+    --gray-50: #FAFAFA;
+    --white: #FFFFFF;
+    --error: #D93025;
+    --error-light: #FDECEA;
+    --success: #1A7A34;
+    --success-light: #E6F4EA;
+    --border: #E0E0E0;
+    --sans: 'IBM Plex Sans', sans-serif;
+    --mono: 'IBM Plex Mono', monospace;
+    --radius: 6px;
+    --radius-lg: 10px;
+    --shadow: 0 1px 4px rgba(0,0,0,0.08);
+    --shadow-md: 0 4px 16px rgba(0,0,0,0.10);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--gray-50);
+    color: var(--black);
+    font-family: var(--sans);
+    font-size: 14px;
+    min-height: 100vh;
+  }
+
+  /* ─── HEADER ─── */
+  header {
+    background: var(--white);
+    border-bottom: 2px solid var(--blue);
+    padding: 0 32px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: var(--shadow);
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .logo-mark {
+    width: 36px;
+    height: 36px;
+    background: var(--blue);
+    border-radius: var(--radius);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .logo-mark-inner {
+    width: 18px;
+    height: 18px;
+    background: var(--green);
+    border-radius: 3px;
+  }
+
+  .logo-name {
+    font-family: var(--sans);
+    font-weight: 700;
+    font-size: 16px;
+    color: var(--black);
+    letter-spacing: -0.3px;
+  }
+
+  .logo-name span {
+    color: var(--blue);
+  }
+
+  .logo-divider {
+    width: 1px;
+    height: 24px;
+    background: var(--border);
+    margin: 0 4px;
+  }
+
+  .logo-sub {
+    font-size: 12px;
+    color: var(--gray-500);
+    font-weight: 500;
+  }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .header-date {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--gray-500);
+  }
+
+  .header-badge {
+    background: var(--green);
+    color: var(--black);
+    font-size: 10px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 20px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+
+  /* ─── LAYOUT ─── */
+  .app {
+    display: flex;
+    min-height: calc(100vh - 60px);
+  }
+
+  /* ─── SIDEBAR ─── */
+  nav {
+    width: 210px;
+    flex-shrink: 0;
+    background: var(--white);
+    border-right: 1px solid var(--border);
+    padding: 24px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .nav-section-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--gray-500);
+    padding: 12px 10px 6px;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 10px;
+    border-radius: var(--radius);
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--gray-700);
+    transition: all 0.15s;
+    border: 1px solid transparent;
+    user-select: none;
+  }
+
+  .nav-item:hover {
+    background: var(--gray-100);
+    color: var(--black);
+  }
+
+  .nav-item.active {
+    background: var(--blue-light);
+    border-color: var(--blue-mid);
+    color: var(--blue);
+    font-weight: 600;
+  }
+
+  .nav-icon {
+    width: 18px;
+    height: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    flex-shrink: 0;
+  }
+
+  /* ─── MAIN ─── */
+  main {
+    flex: 1;
+    padding: 28px 32px;
+    overflow-y: auto;
+    max-width: 1200px;
+  }
+
+  .panel { display: none; animation: fadeIn 0.2s ease; }
+  .panel.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ─── PAGE HEADER ─── */
+  .page-header {
+    margin-bottom: 24px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .page-title {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--black);
+    margin-bottom: 4px;
+  }
+
+  .page-title .accent {
+    color: var(--blue);
+  }
+
+  .page-sub {
+    font-size: 13px;
+    color: var(--gray-500);
+  }
+
+  /* ─── CARDS ─── */
+  .card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 24px;
+    margin-bottom: 20px;
+    box-shadow: var(--shadow);
+  }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .card-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--black);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  /* ─── GRIDS ─── */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+
+  /* ─── STAT CARDS ─── */
+  .stat-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+    box-shadow: var(--shadow);
+  }
+
+  .stat-label {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--gray-500);
+    margin-bottom: 8px;
+  }
+
+  .stat-value {
+    font-family: var(--mono);
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--black);
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  .stat-value.blue { color: var(--blue); }
+  .stat-value.green { color: var(--green-dark); }
+  .stat-value.amber { color: #D97706; }
+
+  .stat-sub {
+    font-size: 11px;
+    color: var(--gray-500);
+  }
+
+  /* ─── FORM ELEMENTS ─── */
+  .form-group { margin-bottom: 16px; }
+
+  .form-label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--gray-700);
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .form-label .req {
+    color: var(--blue);
+    margin-left: 2px;
+  }
+
+  input[type="text"],
+  input[type="number"],
+  select {
+    width: 100%;
+    background: var(--white);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--black);
+    font-family: var(--sans);
+    font-size: 14px;
+    padding: 10px 12px;
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+    appearance: none;
+  }
+
+  input:focus, select:focus {
+    border-color: var(--blue);
+    box-shadow: 0 0 0 3px rgba(67,66,255,0.1);
+  }
+
+  input::placeholder { color: var(--gray-300); }
+
+  select {
+    cursor: pointer;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23888' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    padding-right: 36px;
+  }
+
+  .input-row { display: flex; gap: 12px; }
+  .input-row .form-group { flex: 1; }
+
+  /* ─── RADIO / TOGGLE ─── */
+  .code-type-toggle {
+    display: flex;
+    gap: 0;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: var(--gray-100);
+  }
+
+  .type-option {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 16px;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-weight: 600;
+    font-size: 13px;
+    color: var(--gray-500);
+    user-select: none;
+  }
+
+  .type-option input[type="radio"] { display: none; }
+
+  .type-option.selected-regular {
+    background: var(--blue);
+    color: var(--white);
+  }
+
+  .type-option.selected-sup {
+    background: var(--black);
+    color: var(--green);
+  }
+
+  .type-option:not(.selected-regular):not(.selected-sup):hover {
+    background: var(--white);
+    color: var(--black);
+  }
+
+  .type-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: currentColor;
+    opacity: 0.8;
+  }
+
+  /* ─── BUTTONS ─── */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 10px 20px;
+    border-radius: var(--radius);
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1.5px solid transparent;
+    transition: all 0.15s;
+    text-transform: none;
+    letter-spacing: 0;
+    user-select: none;
+    white-space: nowrap;
+  }
+
+  .btn-primary {
+    background: var(--blue);
+    color: var(--white);
+    border-color: var(--blue);
+  }
+
+  .btn-primary:hover {
+    background: #3332DD;
+    border-color: #3332DD;
+  }
+
+  .btn-primary:active { transform: scale(0.99); }
+
+  .btn-green {
+    background: var(--green);
+    color: var(--black);
+    border-color: var(--green);
+    font-weight: 700;
+  }
+
+  .btn-green:hover {
+    background: var(--green-dark);
+    border-color: var(--green-dark);
+    color: var(--white);
+  }
+
+  .btn-outline {
+    background: var(--white);
+    color: var(--gray-700);
+    border-color: var(--border);
+  }
+
+  .btn-outline:hover {
+    background: var(--gray-100);
+    border-color: var(--gray-300);
+    color: var(--black);
+  }
+
+  .btn-danger {
+    background: var(--white);
+    color: var(--error);
+    border-color: #FFCDD2;
+  }
+
+  .btn-danger:hover {
+    background: var(--error-light);
+  }
+
+  .btn-sm { padding: 6px 14px; font-size: 12px; }
+  .btn-full { width: 100%; justify-content: center; }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none !important; }
+
+  /* ─── PREVIEW BOX ─── */
+  .gen-preview {
+    background: var(--gray-50);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    margin-bottom: 20px;
+    border-left: 3px solid var(--blue);
+  }
+
+  .gen-preview-label {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--blue);
+    margin-bottom: 8px;
+  }
+
+  .gen-preview-text {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--gray-700);
+    line-height: 1.9;
+  }
+
+  /* ─── SUCCESS BANNER ─── */
+  .success-banner {
+    background: var(--success-light);
+    border: 1px solid #A8D5B5;
+    border-radius: var(--radius);
+    padding: 12px 16px;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    display: none;
+  }
+
+  .success-banner.visible { display: flex; }
+
+  .success-banner-text {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--success);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* ─── OUTPUT STATS ─── */
+  .output-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 16px;
+    display: none;
+  }
+
+  .output-stats.visible { display: grid; }
+
+  .output-stat {
+    background: var(--gray-50);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+    text-align: center;
+  }
+
+  .output-stat-value {
+    font-family: var(--mono);
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--black);
+  }
+
+  .output-stat-value.blue { color: var(--blue); }
+  .output-stat-value.green { color: var(--green-dark); }
+
+  .output-stat-label {
+    font-size: 10px;
+    color: var(--gray-500);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-top: 2px;
+  }
+
+  /* ─── BADGES ─── */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 9px;
+    border-radius: 20px;
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+  }
+
+  .badge-unused {
+    background: var(--green-light);
+    color: var(--green-dark);
+    border: 1px solid #B8E894;
+  }
+
+  .badge-used {
+    background: var(--error-light);
+    color: var(--error);
+    border: 1px solid #FFCDD2;
+  }
+
+  .badge-expired {
+    background: var(--gray-100);
+    color: var(--gray-500);
+    border: 1px solid var(--border);
+  }
+
+  /* ─── TYPE CHIPS ─── */
+  .type-chip {
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 9px;
+    border-radius: 4px;
+  }
+
+  .type-chip-regular {
+    background: var(--blue-light);
+    color: var(--blue);
+    border: 1px solid var(--blue-mid);
+  }
+
+  .type-chip-sup {
+    background: #FFF3CD;
+    color: #92400E;
+    border: 1px solid #F6CC6A;
+  }
+
+  /* ─── TABLE ─── */
+  .table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    max-height: 75vh;
+    overflow-y: auto;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  thead {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+  }
+
+  thead tr {
+    background: var(--gray-50);
+    border-bottom: 2px solid var(--border);
+  }
+
+  th {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--gray-500);
+    padding: 10px 14px;
+    text-align: left;
+    white-space: nowrap;
+  }
+
+  td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--gray-100);
+    font-size: 12px;
+    white-space: nowrap;
+    color: var(--black);
+  }
+
+  tbody tr:last-child td { border-bottom: none; }
+
+  tbody tr:nth-child(even) { background: var(--gray-50); }
+
+  tbody tr:hover { background: var(--blue-light); }
+
+  .code-cell {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--black);
+    font-weight: 600;
+  }
+
+  /* ─── VERIFY RESULT ─── */
+  .verify-result {
+    border-radius: var(--radius-lg);
+    padding: 24px;
+    margin-top: 20px;
+    display: none;
+    animation: fadeIn 0.3s ease;
+    border: 1.5px solid;
+    text-align: center;
+  }
+
+  .verify-result.visible { display: block; }
+
+  .verify-result.valid {
+    background: var(--success-light);
+    border-color: #A8D5B5;
+  }
+
+  .verify-result.invalid {
+    background: var(--error-light);
+    border-color: #FFCDD2;
+  }
+
+  .verify-icon { font-size: 40px; margin-bottom: 10px; line-height: 1; }
+
+  .verify-title {
+    font-size: 17px;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+
+  .verify-result.valid .verify-title { color: var(--success); }
+  .verify-result.invalid .verify-title { color: var(--error); }
+
+  .verify-msg { color: var(--gray-700); font-size: 13px; margin-bottom: 14px; }
+
+  .verify-chips {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .verify-chip {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 5px 12px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--gray-700);
+  }
+
+  .verify-chip span { color: var(--black); font-weight: 600; }
+
+  /* ─── PROGRESS ─── */
+  .progress-track {
+    height: 6px;
+    background: var(--gray-100);
+    border-radius: 3px;
+    overflow: hidden;
+    margin-top: 8px;
+    border: 1px solid var(--border);
+  }
+
+  .progress-fill {
+    height: 100%;
+    border-radius: 3px;
+    background: var(--blue);
+    transition: width 0.6s ease;
+  }
+
+  .progress-fill.warn { background: #D97706; }
+  .progress-fill.danger { background: var(--error); }
+
+  /* ─── TOAST ─── */
+  #toast-container {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .toast {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 16px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--black);
+    box-shadow: var(--shadow-md);
+    animation: toastIn 0.25s ease;
+    min-width: 240px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .toast.success {
+    border-left: 3px solid var(--green-dark);
+    color: var(--success);
+  }
+
+  .toast.error {
+    border-left: 3px solid var(--error);
+    color: var(--error);
+  }
+
+  @keyframes toastIn {
+    from { opacity: 0; transform: translateX(16px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  /* ─── SPINNER ─── */
+  .spinner {
+    width: 14px;
+    height: 14px;
+    border: 2px solid rgba(255,255,255,0.4);
+    border-top-color: var(--white);
+    border-radius: 50%;
+    animation: spin 0.6s linear infinite;
+    display: none;
+    flex-shrink: 0;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ─── FILTER ROW ─── */
+  .filter-row {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+    align-items: flex-end;
+  }
+
+  .filter-row .form-group {
+    margin-bottom: 0;
+    flex: 1;
+    min-width: 110px;
+  }
+
+  /* ─── SEARCH ─── */
+  .search-wrap { position: relative; }
+  .search-wrap input { padding-left: 36px; }
+  .search-icon {
+    position: absolute;
+    left: 11px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 13px;
+    pointer-events: none;
+  }
+
+  /* ─── PAGINATION ─── */
+  .pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 0 0;
+    font-size: 12px;
+    color: var(--gray-500);
+  }
+
+  .page-btns { display: flex; gap: 4px; }
+
+  .page-btn {
+    padding: 5px 11px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    background: var(--white);
+    color: var(--gray-700);
+    cursor: pointer;
+    font-size: 12px;
+    font-family: var(--sans);
+    transition: all 0.12s;
+  }
+
+  .page-btn:hover { border-color: var(--blue); color: var(--blue); }
+  .page-btn.active-page { background: var(--blue); border-color: var(--blue); color: var(--white); }
+  .page-btn:disabled { opacity: 0.4; cursor: default; }
+
+  /* ─── COPY BTN ─── */
+  .copy-btn {
+    padding: 2px 8px;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+    background: var(--white);
+    color: var(--gray-500);
+    cursor: pointer;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    margin-left: 6px;
+    transition: all 0.12s;
+  }
+
+  .copy-btn:hover { border-color: var(--blue); color: var(--blue); }
+
+  /* ─── LOG ─── */
+  .log-entry {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--gray-100);
+    font-size: 12px;
+  }
+
+  .log-time {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--gray-500);
+    width: 70px;
+    flex-shrink: 0;
+    padding-top: 1px;
+  }
+
+  .log-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    margin-top: 4px;
+  }
+
+  .log-msg {
+    color: var(--gray-700);
+    flex: 1;
+  }
+
+  /* ─── MONTH METER ─── */
+  .month-meter { display: flex; flex-direction: column; gap: 10px; }
+
+  .month-row { display: flex; align-items: center; gap: 12px; }
+
+  .month-tag {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 600;
+    width: 36px;
+    color: var(--gray-700);
+    flex-shrink: 0;
+  }
+
+  .month-bar-track {
+    flex: 1;
+    height: 8px;
+    background: var(--gray-100);
+    border-radius: 4px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+
+  .month-bar-fill {
+    height: 100%;
+    border-radius: 4px;
+    background: var(--blue);
+    transition: width 0.5s;
+  }
+
+  .month-count {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--gray-500);
+    width: 80px;
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  /* ─── VALIDATION STEPS ─── */
+  .step-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--gray-100);
+  }
+
+  .step-row:last-child { border-bottom: none; }
+
+  .step-icon {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .step-icon.ok { background: var(--success-light); color: var(--success); }
+  .step-icon.fail { background: var(--error-light); color: var(--error); }
+
+  .step-label { font-size: 12px; font-weight: 600; color: var(--black); }
+  .step-detail { font-size: 11px; color: var(--gray-500); }
+
+  /* ─── EXPORT BUTTON ROW ─── */
+  .export-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  /* ─── SECTION SEPARATOR ─── */
+  .section-sep {
+    height: 1px;
+    background: var(--border);
+    margin: 20px 0;
+  }
+
+  /* ─── INFO BOX ─── */
+  .info-box {
+    background: var(--blue-light);
+    border: 1px solid var(--blue-mid);
+    border-radius: var(--radius);
+    padding: 12px 16px;
+    font-size: 12px;
+    color: var(--blue);
+    line-height: 1.7;
+  }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 900px) {
+    nav { width: 180px; }
+    main { padding: 20px; }
+    .grid-4 { grid-template-columns: 1fr 1fr; }
+  }
+
+  @media (max-width: 768px) {
+    nav { display: none; }
+    .grid-2 { grid-template-columns: 1fr; }
+    .grid-3 { grid-template-columns: 1fr 1fr; }
+  }
+
+  @media (max-width: 480px) {
+    .grid-3, .grid-4 { grid-template-columns: 1fr; }
+    header { padding: 0 16px; }
+    main { padding: 16px; }
+  }
+
+  /* ─── SCROLLBAR ─── */
+  ::-webkit-scrollbar { width: 5px; height: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--gray-300); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--gray-500); }
+
+  /* ─── GENERATED TABLE WRAPPER ─── */
+  .gen-table-section { display: none; }
+  .gen-table-section.visible { display: block; }
+
+  /* ─── AUTH OVERLAY ─── */
+  #auth-overlay {
+    position: fixed;
+    inset: 0;
+    background: var(--gray-50);
+    z-index: 10000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--sans);
+  }
+
+  .auth-box {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    box-shadow: 0 8px 40px rgba(67,66,255,0.10);
+    padding: 44px 40px 40px;
+    width: 100%;
+    max-width: 460px;
+  }
+
+  .auth-logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  .auth-logo-mark {
+    width: 42px;
+    height: 42px;
+    background: var(--blue);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .auth-logo-inner {
+    width: 21px;
+    height: 21px;
+    background: var(--green);
+    border-radius: 4px;
+  }
+
+  .auth-logo-text { display: flex; flex-direction: column; }
+  .auth-logo-name { font-weight: 700; font-size: 18px; color: var(--black); letter-spacing: -0.3px; }
+  .auth-logo-name span { color: var(--blue); }
+  .auth-logo-sub { font-size: 12px; color: var(--gray-500); font-weight: 500; margin-top: 1px; }
+
+  .auth-title {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--black);
+    margin-bottom: 6px;
+  }
+
+  .auth-sub {
+    font-size: 13px;
+    color: var(--gray-500);
+    margin-bottom: 28px;
+  }
+
+  .auth-field { margin-bottom: 16px; }
+
+  .auth-label {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+    color: var(--gray-700);
+    margin-bottom: 7px;
+  }
+
+  .auth-input {
+    width: 100%;
+    background: var(--white);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--black);
+    font-family: var(--sans);
+    font-size: 14px;
+    padding: 11px 14px;
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+
+  .auth-input:focus {
+    border-color: var(--blue);
+    box-shadow: 0 0 0 3px rgba(67,66,255,0.10);
+  }
+
+  .auth-input::placeholder { color: var(--gray-300); }
+
+  .auth-error {
+    background: var(--error-light);
+    border: 1px solid #FFCDD2;
+    border-radius: var(--radius);
+    color: var(--error);
+    font-size: 12px;
+    font-weight: 500;
+    padding: 10px 14px;
+    margin-bottom: 16px;
+    display: none;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .auth-error.visible { display: flex; }
+
+  .auth-btn {
+    width: 100%;
+    background: var(--blue);
+    color: var(--white);
+    border: none;
+    border-radius: var(--radius);
+    font-family: var(--sans);
+    font-size: 14px;
+    font-weight: 700;
+    padding: 13px;
+    cursor: pointer;
+    transition: background 0.15s;
+    margin-top: 4px;
+    letter-spacing: 0.2px;
+  }
+
+  .auth-btn:hover { background: #3332DD; }
+  .auth-btn:active { transform: scale(0.99); }
+
+  .auth-footer {
+    text-align: center;
+    margin-top: 20px;
+    font-size: 11px;
+    color: var(--gray-500);
+  }
+
+  /* ─── REMEMBER ME ─── */
+  .auth-remember {
+    margin: 4px 0 16px;
+  }
+
+  .remember-label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    font-size: 13px;
+    color: var(--gray-700);
+    font-weight: 500;
+    user-select: none;
+  }
+
+  .remember-label input[type="checkbox"] {
+    display: none;
+  }
+
+  .remember-check {
+    width: 18px;
+    height: 18px;
+    border: 1.5px solid var(--border);
+    border-radius: 4px;
+    background: var(--white);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.15s;
+  }
+
+  .remember-label input[type="checkbox"]:checked + .remember-check {
+    background: var(--blue);
+    border-color: var(--blue);
+  }
+
+  .remember-label input[type="checkbox"]:checked + .remember-check::after {
+    content: '';
+    display: block;
+    width: 5px;
+    height: 9px;
+    border: 2px solid white;
+    border-top: none;
+    border-left: none;
+    transform: rotate(45deg) translate(-1px, -1px);
+  }
+
+  .auth-headline {
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--black);
+    line-height: 1.25;
+    margin-bottom: 8px;
+    letter-spacing: -0.4px;
+  }
+
+  .auth-tagline {
+    font-size: 13px;
+    color: var(--gray-500);
+    line-height: 1.6;
+    margin-bottom: 0;
+  }
+
+  .auth-divider {
+    height: 1px;
+    background: var(--border);
+    margin: 22px 0 20px;
+  }
+
+  /* ─── USER MANAGEMENT PANEL ─── */
+  .role-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 10px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+
+  .role-super { background: #EDE9FE; color: #5B21B6; border: 1px solid #C4B5FD; }
+  .role-admin { background: var(--blue-light); color: var(--blue); border: 1px solid var(--blue-mid); }
+  .role-staff { background: var(--green-light); color: var(--green-dark); border: 1px solid #B8E894; }
+
+  .user-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 16px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--white);
+    margin-bottom: 8px;
+    transition: border-color 0.15s;
+  }
+
+  .user-card:hover { border-color: var(--blue-mid); }
+
+  .user-card-left { display: flex; align-items: center; gap: 12px; }
+
+  .user-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--blue);
+    color: var(--white);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .user-name { font-size: 13px; font-weight: 600; color: var(--black); }
+  .user-email { font-size: 11px; color: var(--gray-500); margin-top: 1px; }
+
+  /* ─── MODAL ─── */
+  #modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.35);
+    z-index: 9000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    display: none;
+  }
+
+  #modal-overlay.open { display: flex; }
+
+  .modal-box {
+    background: var(--white);
+    border-radius: var(--radius-lg);
+    padding: 32px;
+    width: 100%;
+    max-width: 440px;
+    box-shadow: var(--shadow-md);
+    animation: fadeIn 0.2s ease;
+  }
+
+  .modal-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--black);
+    margin-bottom: 4px;
+  }
+
+  .modal-sub { font-size: 12px; color: var(--gray-500); margin-bottom: 24px; }
+
+  .modal-actions { display: flex; gap: 10px; margin-top: 24px; justify-content: flex-end; }
+
+  /* ─── HEADER USER PILL ─── */
+  .header-user {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .header-user-name {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--gray-700);
+  }
+
+  .header-user-role {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .logout-btn {
+    background: var(--white);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 5px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--gray-700);
+    cursor: pointer;
+    font-family: var(--sans);
+    transition: all 0.15s;
+  }
+
+  .logout-btn:hover { border-color: var(--error); color: var(--error); background: var(--error-light); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <img src="data:image/png;base64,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" alt="Regenix Healthcare Services" style="height:44px;width:auto;display:block;border-radius:4px;">
+    <div class="logo-divider"></div>
+    <div class="logo-sub">PA Code Management</div>
+  </div>
+  <div class="header-right">
+    <div class="header-date" id="header-date">—</div>
+    <div class="header-user" id="header-user" style="display:none">
+      <div>
+        <div class="header-user-name" id="header-user-name">—</div>
+        <div class="header-user-role" id="header-user-role" style="color:var(--gray-500)">—</div>
+      </div>
+      <button class="logout-btn" onclick="logout()">Logout</button>
+    </div>
+  </div>
+</header>
+
+<div class="app" id="main-app" style="display:none">
+
+  <nav>
+    <div class="nav-section-label">Main</div>
+    <div class="nav-item active" onclick="showPanel('dashboard')">
+      <div class="nav-icon">📊</div> Dashboard
+    </div>
+    <div class="nav-item" onclick="showPanel('generate')">
+      <div class="nav-icon">⚡</div> Generate Codes
+    </div>
+    <div class="nav-item" onclick="showPanel('verify')">
+      <div class="nav-icon">🔍</div> Verify Code
+    </div>
+    <div class="nav-item" onclick="showPanel('codes')">
+      <div class="nav-icon">📁</div> Code Database
+    </div>
+    <div class="nav-item" onclick="showPanel('reports')">
+      <div class="nav-icon">📈</div> Reports
+    </div>
+    <div class="nav-section-label">System</div>
+    <div class="nav-item" id="nav-logs" onclick="showPanel('logs')">
+      <div class="nav-icon">📋</div> Activity Log
+    </div>
+    <div class="nav-item" id="nav-users" style="display:none" onclick="showPanel('users')">
+      <div class="nav-icon">👥</div> Manage Users
+    </div>
+  </nav>
+
+  <main>
+
+    <!-- ─── DASHBOARD ─── -->
+    <div class="panel active" id="panel-dashboard">
+      <div class="page-header">
+        <div class="page-title">Dashboard <span class="accent">Overview</span></div>
+        <div class="page-sub">Monthly Authorization Code Management System</div>
+      </div>
+
+      <div class="grid-4" style="margin-bottom:20px">
+        <div class="stat-card">
+          <div class="stat-label">Total Generated</div>
+          <div class="stat-value blue" id="stat-total">0</div>
+          <div class="stat-sub">All-time codes</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Unused</div>
+          <div class="stat-value green" id="stat-unused">0</div>
+          <div class="stat-sub">Available codes</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Used</div>
+          <div class="stat-value" id="stat-used">0</div>
+          <div class="stat-sub">Redeemed codes</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">SUP Codes</div>
+          <div class="stat-value amber" id="stat-sup">0</div>
+          <div class="stat-sub">Overflow codes</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Current Month Status</div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;margin-bottom:12px">
+              <div>
+                <div style="font-family:var(--mono);font-size:20px;font-weight:700" id="cm-label">—</div>
+                <div style="font-size:12px;color:var(--gray-500);margin-top:2px" id="cm-year">—</div>
+              </div>
+              <div style="text-align:right">
+                <div style="font-family:var(--mono);font-size:22px;font-weight:700;color:var(--blue)" id="cm-count">0</div>
+                <div style="font-size:11px;color:var(--gray-500)">/ 2,000 limit</div>
+              </div>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="cm-progress" style="width:0%"></div>
+            </div>
+            <div style="display:flex;justify-content:space-between;margin-top:10px;font-size:11px;color:var(--gray-500)">
+              <span>Regular: <strong style="color:var(--black)" id="cm-regular">0</strong></span>
+              <span>SUP: <strong style="color:#D97706" id="cm-sup-count">0</strong></span>
+              <span>Used: <strong style="color:var(--black)" id="cm-used">0</strong></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Quick Actions</div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px" id="quick-actions-container">
+            <button class="btn btn-primary btn-full" onclick="showPanel('generate')">⚡ Generate New Codes</button>
+            <button class="btn btn-outline btn-full" onclick="showPanel('verify')">🔍 Verify a Code</button>
+            <button class="btn btn-outline btn-full" onclick="showPanel('reports')">📈 View Reports</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Monthly Activity</div>
+        </div>
+        <div class="month-meter" id="month-meter"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Recent Codes</div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr>
+              <th>Code</th><th>Type</th><th>Period</th><th>Status</th><th>Date Generated</th>
+            </tr></thead>
+            <tbody id="recent-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── GENERATE ─── -->
+    <div class="panel" id="panel-generate">
+      <div class="page-header">
+        <div class="page-title"><span class="accent">Generate</span> PA Codes</div>
+        <div class="page-sub">Select parameters to generate Regular or SUP authorization codes</div>
+      </div>
+
+      <div class="grid-2">
+        <!-- Left: Form -->
+        <div>
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Generation Parameters</div>
+            </div>
+
+            <div class="input-row">
+              <div class="form-group">
+                <label class="form-label">Month <span class="req">*</span></label>
+                <select id="gen-month" onchange="onParamChange()">
+                  <option value="JAN">January</option>
+                  <option value="FEB">February</option>
+                  <option value="MAR">March</option>
+                  <option value="APR">April</option>
+                  <option value="MAY">May</option>
+                  <option value="JUN">June</option>
+                  <option value="JUL">July</option>
+                  <option value="AUG">August</option>
+                  <option value="SEP">September</option>
+                  <option value="OCT">October</option>
+                  <option value="NOV">November</option>
+                  <option value="DEC">December</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Year <span class="req">*</span></label>
+                <select id="gen-year" onchange="onParamChange()"></select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Code Type <span class="req">*</span></label>
+              <div class="code-type-toggle" id="code-type-toggle">
+                <div class="type-option selected-regular" id="type-opt-regular" onclick="selectCodeType('REGULAR')">
+                  <input type="radio" name="code-type" value="REGULAR" checked>
+                  <div class="type-dot"></div>
+                  Regular
+                </div>
+                <div class="type-option" id="type-opt-sup" onclick="selectCodeType('SUP')">
+                  <input type="radio" name="code-type" value="SUP">
+                  <div class="type-dot"></div>
+                  SUP
+                </div>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Number of Codes <span class="req">*</span></label>
+              <input type="number" id="gen-count" min="1" max="10000" placeholder="e.g. 100" oninput="updatePreview()">
+            </div>
+
+            <div class="gen-preview">
+              <div class="gen-preview-label">Generation Preview</div>
+              <div class="gen-preview-text" id="gen-preview-text">Fill in all fields above to see preview</div>
+            </div>
+
+            <div style="display:flex;gap:10px">
+              <button class="btn btn-primary" style="flex:1" onclick="generateCodes()" id="gen-btn">
+                <div class="spinner" id="gen-spinner"></div>
+                ⚡ Generate Codes
+              </button>
+              <button class="btn btn-outline" onclick="clearForm()">✕ Clear</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Code Format Reference</div>
+            </div>
+            <div class="info-box">
+              <div style="margin-bottom:6px"><strong>Regular:</strong> MON-PREFIX + 7 alphanumeric</div>
+              <div style="margin-left:12px;color:var(--blue);opacity:0.7;font-family:var(--mono);font-size:11px">e.g. JAN-A1X7K9P2M</div>
+              <div style="margin-top:8px;margin-bottom:6px"><strong>SUP:</strong> MON-SUP-PREFIX + 5 chars (A–L + 0–9)</div>
+              <div style="margin-left:12px;color:var(--blue);opacity:0.7;font-family:var(--mono);font-size:11px">e.g. JAN-SUP-A1B3L2</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Output -->
+        <div>
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Generated Codes</div>
+              <div class="export-row" id="gen-export-row" style="display:none">
+                <button class="btn btn-green btn-sm" onclick="exportCSV()">📄 Export CSV</button>
+                <button class="btn btn-outline btn-sm" onclick="copyAllCodes()">📋 Copy All</button>
+                <button class="btn btn-outline btn-sm" onclick="clearGenerated()">✕ Clear</button>
+              </div>
+            </div>
+
+            <!-- Success banner -->
+            <div class="success-banner" id="gen-success-banner">
+              <div class="success-banner-text">✓ <span id="gen-success-msg">Codes generated successfully</span></div>
+            </div>
+
+            <!-- Stats -->
+            <div class="output-stats" id="gen-output-stats">
+              <div class="output-stat">
+                <div class="output-stat-value blue" id="gen-out-count">0</div>
+                <div class="output-stat-label">Total</div>
+              </div>
+              <div class="output-stat">
+                <div class="output-stat-value" id="gen-out-type-display">—</div>
+                <div class="output-stat-label">Type</div>
+              </div>
+              <div class="output-stat">
+                <div class="output-stat-value green" id="gen-out-period">—</div>
+                <div class="output-stat-label">Period</div>
+              </div>
+            </div>
+
+            <!-- Table output -->
+            <div class="gen-table-section" id="gen-table-section">
+              <div class="table-wrap">
+                <table>
+                  <thead><tr>
+                    <th>Code</th>
+                    <th>Type</th>
+                    <th>Month</th>
+                    <th>Status</th>
+                    <th>Date Generated</th>
+                  </tr></thead>
+                  <tbody id="gen-output-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Placeholder -->
+            <div id="gen-placeholder" style="text-align:center;padding:48px 0;color:var(--gray-300)">
+              <div style="font-size:32px;margin-bottom:10px">📋</div>
+              <div style="font-size:13px">Generated codes will appear here</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── VERIFY ─── -->
+    <div class="panel" id="panel-verify">
+      <div class="page-header">
+        <div class="page-title"><span class="accent">Verify</span> Authorization Code</div>
+        <div class="page-sub">Authenticate and validate PA authorization codes</div>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Code Input</div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Enter Authorization Code</label>
+              <input type="text" id="verify-input"
+                placeholder="e.g. JAN-A1X7K9P2M"
+                style="font-family:var(--mono);font-size:14px;letter-spacing:1px;text-transform:uppercase"
+                oninput="this.value=this.value.toUpperCase()"
+                onkeydown="if(event.key==='Enter') verifyCode()">
+            </div>
+            <button class="btn btn-primary btn-full" onclick="verifyCode()">🔍 Verify Code</button>
+
+            <div class="verify-result" id="verify-result">
+              <div class="verify-icon" id="verify-icon"></div>
+              <div class="verify-title" id="verify-title"></div>
+              <div class="verify-msg" id="verify-msg"></div>
+              <div class="verify-chips" id="verify-detail"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Validation Steps</div>
+            </div>
+            <div id="verify-steps-wrap">
+              <div style="color:var(--gray-300);font-size:12px;text-align:center;padding:16px" id="verify-idle">Enter a code above to see validation steps</div>
+              <div id="step-list" style="display:none"></div>
+            </div>
+            <div style="margin-top:16px">
+              <button class="btn btn-green btn-sm" onclick="markAsUsed()" id="mark-used-btn" disabled>✓ Mark Code as USED</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Verification Rules</div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:16px">
+            <div style="display:flex;gap:12px">
+              <div style="width:28px;height:28px;border-radius:50%;background:var(--blue);color:var(--white);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0">1</div>
+              <div>
+                <div style="font-weight:600;font-size:13px;margin-bottom:3px">Format Check</div>
+                <div style="font-size:12px;color:var(--gray-500)">Regular: MON-PREFIX+7 chars<br>SUP: MON-SUP-PREFIX+5 chars (A–L, 0–9)</div>
+              </div>
+            </div>
+            <div class="section-sep" style="margin:0"></div>
+            <div style="display:flex;gap:12px">
+              <div style="width:28px;height:28px;border-radius:50%;background:var(--blue);color:var(--white);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0">2</div>
+              <div>
+                <div style="font-weight:600;font-size:13px;margin-bottom:3px">Database Lookup</div>
+                <div style="font-size:12px;color:var(--gray-500)">Code must exist in the system database</div>
+              </div>
+            </div>
+            <div class="section-sep" style="margin:0"></div>
+            <div style="display:flex;gap:12px">
+              <div style="width:28px;height:28px;border-radius:50%;background:var(--blue);color:var(--white);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0">3</div>
+              <div>
+                <div style="font-weight:600;font-size:13px;margin-bottom:3px">Month Validation</div>
+                <div style="font-size:12px;color:var(--gray-500)">Code prefix must match the current month</div>
+              </div>
+            </div>
+            <div class="section-sep" style="margin:0"></div>
+            <div style="display:flex;gap:12px">
+              <div style="width:28px;height:28px;border-radius:50%;background:var(--blue);color:var(--white);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0">4</div>
+              <div>
+                <div style="font-weight:600;font-size:13px;margin-bottom:3px">Status Check</div>
+                <div style="font-size:12px;color:var(--gray-500)">Code must be UNUSED to be accepted</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── CODE DATABASE ─── -->
+    <div class="panel" id="panel-codes">
+      <div class="page-header">
+        <div class="page-title">Code <span class="accent">Database</span></div>
+        <div class="page-sub">Browse, search, and manage all generated authorization codes</div>
+      </div>
+
+      <div class="card">
+        <div class="filter-row">
+          <div class="form-group" style="flex:2">
+            <label class="form-label">Search</label>
+            <div class="search-wrap">
+              <span class="search-icon">🔍</span>
+              <input type="text" id="db-search" placeholder="Search codes..." oninput="renderCodeTable()">
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Month</label>
+            <select id="db-month" onchange="renderCodeTable()">
+              <option value="">All Months</option>
+              <option>JAN</option><option>FEB</option><option>MAR</option><option>APR</option>
+              <option>MAY</option><option>JUN</option><option>JUL</option><option>AUG</option>
+              <option>SEP</option><option>OCT</option><option>NOV</option><option>DEC</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Type</label>
+            <select id="db-type" onchange="renderCodeTable()">
+              <option value="">All Types</option>
+              <option value="REGULAR">Regular</option>
+              <option value="SUP">SUP</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Status</label>
+            <select id="db-status" onchange="renderCodeTable()">
+              <option value="">All Status</option>
+              <option value="UNUSED">Unused</option>
+              <option value="USED">Used</option>
+            </select>
+          </div>
+          <div class="form-group" style="display:flex;align-items:flex-end;min-width:auto">
+            <button class="btn btn-outline btn-sm" onclick="exportFilteredCSV()">📄 Export CSV</button>
+          </div>
+          <div class="form-group" style="min-width:110px">
+            <label class="form-label">Rows per page</label>
+            <select id="db-page-size" onchange="onPageSizeChange()">
+              <option value="20" selected>20</option>
+              <option value="50">50</option>
+              <option value="100">100</option>
+              <option value="200">200</option>
+              <option value="300">300</option>
+              <option value="400">400</option>
+              <option value="500">500</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr>
+              <th>Code</th><th>Type</th><th>Month</th><th>Year</th>
+              <th>Status</th><th>Date Generated</th><th>Date Used</th><th>Generated By</th><th>Actions</th>
+            </tr></thead>
+            <tbody id="codes-tbody"></tbody>
+          </table>
+        </div>
+        <div class="pagination">
+          <div id="db-pagination-info" style="font-size:12px;color:var(--gray-500)">Showing 0 codes</div>
+          <div class="page-btns" id="db-page-btns"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── REPORTS ─── -->
+    <div class="panel" id="panel-reports">
+      <div class="page-header">
+        <div class="page-title"><span class="accent">Reports</span> & Analytics</div>
+        <div class="page-sub">Analytics and exportable summaries</div>
+      </div>
+
+      <div class="grid-3" style="margin-bottom:20px">
+        <div class="stat-card">
+          <div class="stat-label">Utilization Rate</div>
+          <div class="stat-value green" id="rpt-util">0%</div>
+          <div class="stat-sub">Codes used / generated</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">SUP Rate</div>
+          <div class="stat-value amber" id="rpt-sup-rate">0%</div>
+          <div class="stat-sub">Of total are overflow</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Active Months</div>
+          <div class="stat-value blue" id="rpt-months">0</div>
+          <div class="stat-sub">Months with codes</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Monthly Breakdown</div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr>
+              <th>Month</th><th>Year</th><th>Regular</th><th>SUP</th>
+              <th>Total</th><th>Used</th><th>Unused</th><th>Utilization</th>
+            </tr></thead>
+            <tbody id="report-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Export Options</div>
+        </div>
+        <div class="export-row">
+          <button class="btn btn-green" onclick="exportFullReport()">📊 Full Report CSV</button>
+          <button class="btn btn-outline" onclick="exportAllCodes()">📄 All Codes CSV</button>
+          <button class="btn btn-outline" onclick="exportUsedCodes()">📄 Used Codes CSV</button>
+          <button class="btn btn-outline" onclick="exportUnusedCodes()">📄 Unused Codes CSV</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── LOGS ─── -->
+    <div class="panel" id="panel-logs">
+      <div class="page-header">
+        <div class="page-title">Activity <span class="accent">Log</span></div>
+        <div class="page-sub">Full system activity and audit trail</div>
+      </div>
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+          <div style="font-size:12px;color:var(--gray-500)" id="log-count">0 events</div>
+          <button class="btn btn-danger btn-sm" onclick="clearLogs()">🗑 Clear Logs</button>
+        </div>
+        <div id="log-container"></div>
+      </div>
+    </div>
+
+    <!-- ─── USERS ─── -->
+    <div class="panel" id="panel-users">
+      <div class="page-header">
+        <div class="page-title">Manage <span class="accent">Users</span></div>
+        <div class="page-sub">Create and manage system user accounts</div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">System Users</div>
+          <button class="btn btn-primary btn-sm" id="add-user-btn" onclick="openAddUserModal()">+ Add User</button>
+        </div>
+        <div id="user-list-container">
+          <div style="text-align:center;padding:32px;color:var(--gray-300)">Loading users...</div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- ─── LOGIN OVERLAY ─── -->
+<div id="auth-overlay">
+  <div class="auth-box">
+    <div class="auth-logo">
+      <img src="data:image/png;base64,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" alt="Regenix Healthcare Services" style="height:64px;width:auto;display:block;border-radius:6px;margin-bottom:4px;">
+    </div>
+    <div class="auth-headline">Regenix HMO Pre-Authorization System</div>
+    <div class="auth-tagline">Efficiently manage and track pre-authorization codes with accuracy and ease.</div>
+    <div class="auth-divider"></div>
+    <div class="auth-title">Sign in to your account</div>
+    <div class="auth-sub">Enter your credentials to continue</div>
+    <div class="auth-error" id="auth-error"><span>⚠</span> <span id="auth-error-msg">Invalid email or password.</span></div>
+    <div class="auth-field">
+      <label class="auth-label">Email Address</label>
+      <input class="auth-input" type="email" id="login-email" placeholder="you@regenixhealthcare.com" autocomplete="username"
+        onkeydown="if(event.key==='Enter')document.getElementById('login-password').focus()">
+    </div>
+    <div class="auth-field">
+      <label class="auth-label">Password</label>
+      <input class="auth-input" type="password" id="login-password" placeholder="••••••••" autocomplete="current-password"
+        onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+    <div class="auth-remember">
+      <label class="remember-label">
+        <input type="checkbox" id="remember-me">
+        <span class="remember-check"></span>
+        Remember me on this device
+      </label>
+    </div>
+    <button class="auth-btn" onclick="doLogin()">Login</button>
+    <div class="auth-footer">Regenix Healthcare Services Ltd &mdash; Authorized personnel only</div>
+  </div>
+</div>
+
+<!-- ─── ADD USER MODAL ─── -->
+<div id="modal-overlay">
+  <div class="modal-box">
+    <div class="modal-title" id="modal-title">Add New User</div>
+    <div class="modal-sub" id="modal-sub">Create a new user account</div>
+
+    <div class="auth-error" id="modal-error" style="margin-bottom:14px"><span>⚠</span> <span id="modal-error-msg"></span></div>
+
+    <div class="auth-field">
+      <label class="auth-label">Full Name</label>
+      <input class="auth-input" type="text" id="modal-name" placeholder="e.g. Jane Doe">
+    </div>
+    <div class="auth-field">
+      <label class="auth-label">Email Address</label>
+      <input class="auth-input" type="email" id="modal-email" placeholder="jane@regenixhealthcare.com">
+    </div>
+    <div class="auth-field">
+      <label class="auth-label">Password</label>
+      <input class="auth-input" type="password" id="modal-password" placeholder="Minimum 6 characters">
+    </div>
+    <div class="auth-field" id="modal-role-field">
+      <label class="auth-label">Role</label>
+      <select class="auth-input" id="modal-role" style="cursor:pointer;background-image:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23888' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E\");background-repeat:no-repeat;background-position:right 12px center;padding-right:36px;appearance:none">
+        <option value="staff">Staff</option>
+        <option value="admin">Admin</option>
+      </select>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveNewUser()">Create User</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast-container"></div>
+
+<script>
+// ════════════════════════════════════════
+// ─── AUTH & ROLE SYSTEM ───
+// ════════════════════════════════════════
+
+// Simple hash function (djb2 variant) — good enough for client-side demo auth
+function hashPassword(str) {
+  let hash = 5381;
+  for (let i = 0; i < str.length; i++) {
+    hash = ((hash << 5) + hash) ^ str.charCodeAt(i);
+    hash = hash >>> 0;
+  }
+  return hash.toString(16);
+}
+
+// ─── USER STORE ───
+// Stored in localStorage so it persists across sessions
+const USERS_KEY = 'regenix_users_v1';
+const SESSION_KEY = 'regenix_session_v1';
+const REMEMBER_KEY = 'regenix_remember_v1';
+
+function loadUsers() {
+  try {
+    const raw = localStorage.getItem(USERS_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch(e) {}
+  // Default: seed Super Admin
+  const defaults = [
+    {
+      id: 'u1',
+      name: 'Super Admin',
+      email: 'info@regenixhealthcare.com',
+      passwordHash: hashPassword('RegenixHMO1'),
+      role: 'superadmin',
+      createdAt: new Date().toISOString()
+    }
+  ];
+  saveUsers(defaults);
+  return defaults;
+}
+
+function saveUsers(users) {
+  localStorage.setItem(USERS_KEY, JSON.stringify(users));
+}
+
+function loadSession() {
+  try {
+    const raw = sessionStorage.getItem(SESSION_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch(e) {}
+  return null;
+}
+
+function saveSession(user) {
+  sessionStorage.setItem(SESSION_KEY, JSON.stringify(user));
+}
+
+function clearSession() {
+  sessionStorage.removeItem(SESSION_KEY);
+}
+
+// ─── CURRENT SESSION ───
+let currentUser = null;
+
+// ─── ROLE HELPERS ───
+function isSuperAdmin() { return currentUser && currentUser.role === 'superadmin'; }
+function isAdmin()      { return currentUser && (currentUser.role === 'admin' || currentUser.role === 'superadmin'); }
+function isStaff()      { return currentUser && currentUser.role === 'staff'; }
+
+function roleLabel(role) {
+  return { superadmin: 'Super Admin', admin: 'Admin', staff: 'Staff' }[role] || role;
+}
+
+function roleColor(role) {
+  return { superadmin: '#7C3AED', admin: 'var(--blue)', staff: 'var(--green-dark)' }[role] || 'var(--gray-500)';
+}
+
+// ─── LOGIN ───
+function doLogin() {
+  const email = (document.getElementById('login-email').value || '').trim().toLowerCase();
+  const password = document.getElementById('login-password').value || '';
+  const errorEl = document.getElementById('auth-error');
+  const errorMsg = document.getElementById('auth-error-msg');
+
+  if (!email || !password) {
+    errorMsg.textContent = 'Please enter your email and password.';
+    errorEl.classList.add('visible');
+    return;
+  }
+
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+    errorMsg.textContent = 'Please enter a valid email address.';
+    errorEl.classList.add('visible');
+    return;
+  }
+
+  const users = loadUsers();
+  const user = users.find(u => u.email.toLowerCase() === email);
+
+  if (!user || user.passwordHash !== hashPassword(password)) {
+    errorMsg.textContent = 'Invalid email or password. Please try again.';
+    errorEl.classList.add('visible');
+    document.getElementById('login-password').value = '';
+    return;
+  }
+
+  errorEl.classList.remove('visible');
+
+  // Handle remember me
+  const rememberMe = document.getElementById('remember-me').checked;
+  if (rememberMe) {
+    localStorage.setItem(REMEMBER_KEY, JSON.stringify({ email: email }));
+  } else {
+    localStorage.removeItem(REMEMBER_KEY);
+  }
+
+  currentUser = { id: user.id, name: user.name, email: user.email, role: user.role };
+  saveSession(currentUser);
+  onLoginSuccess();
+}
+
+function onLoginSuccess() {
+  // Hide login overlay
+  document.getElementById('auth-overlay').style.display = 'none';
+  // Show main app
+  document.getElementById('main-app').style.display = 'flex';
+
+  // Update header
+  document.getElementById('header-user').style.display = 'flex';
+  document.getElementById('header-user-name').textContent = currentUser.name;
+  const roleEl = document.getElementById('header-user-role');
+  roleEl.textContent = roleLabel(currentUser.role);
+  roleEl.style.color = roleColor(currentUser.role);
+
+  // Apply RBAC
+  applyRBAC();
+
+  // Refresh UI
+  refreshDashboard();
+  renderMonthMeter();
+  renderCodeTable();
+
+  addLog(`User logged in: ${currentUser.name} (${roleLabel(currentUser.role)})`, 'generate');
+}
+
+function logout() {
+  // Log before clearing session
+  if (currentUser) {
+    DB.logs.unshift({
+      time: new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
+      msg: '[' + currentUser.name + '] Logged out',
+      type: 'generate'
+    });
+  }
+  clearSession();
+  currentUser = null;
+
+  // Defer DOM changes so the logout button click event completes cleanly
+  setTimeout(function() {
+    document.getElementById('auth-overlay').style.display = 'flex';
+    document.getElementById('main-app').style.display = 'none';
+    document.getElementById('header-user').style.display = 'none';
+    document.getElementById('login-email').value = '';
+    document.getElementById('login-password').value = '';
+    document.getElementById('auth-error').classList.remove('visible');
+    // Remove the Clear All Data button so it doesn't persist across sessions
+    const clearBtn = document.getElementById('clear-all-data-btn-wrapper');
+    if (clearBtn) clearBtn.remove();
+    // Reset to dashboard panel
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.getElementById('panel-dashboard').classList.add('active');
+  }, 0);
+}
+
+// ─── ROLE-BASED ACCESS CONTROL ───
+function applyRBAC() {
+  // "Manage Users" nav — visible to admin & superadmin only
+  document.getElementById('nav-users').style.display = isAdmin() ? 'flex' : 'none';
+
+  // "Activity Log" nav — hidden from staff
+  document.getElementById('nav-logs').style.display = isStaff() ? 'none' : 'flex';
+
+  // Clear All Data button — superadmin only, injected into Quick Actions
+  const existingClear = document.getElementById('clear-all-data-btn-wrapper');
+  if (existingClear) existingClear.remove();
+  if (isSuperAdmin()) {
+    const wrapper = document.createElement('div');
+    wrapper.id = 'clear-all-data-btn-wrapper';
+    wrapper.innerHTML = `<button class="btn btn-danger btn-full" style="margin-top:8px" onclick="confirmClearAll()">🗑 Clear All Data</button>`;
+    document.getElementById('quick-actions-container').appendChild(wrapper);
+  }
+}
+
+function confirmClearAll() {
+  if (!isSuperAdmin()) { toast('Unauthorized', 'error'); return; }
+  const val = prompt('This will permanently delete ALL codes and logs.\n\nType DELETE to confirm:');
+  if (val === null) return;
+  if (val.trim().toUpperCase() !== 'DELETE') { toast('Cancelled — data not cleared', 'error'); return; }
+
+  // Use setTimeout so the button click fully completes before we destroy/re-inject the DOM element
+  setTimeout(function() {
+    DB.codes.length = 0;
+    DB.logs.length = 0;
+    DB.idCounter = 1;
+
+    // Add the clear log entry directly (bypass addLog which prefixes user)
+    DB.logs.unshift({
+      time: new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
+      msg: '[' + (currentUser ? currentUser.name : 'Super Admin') + '] All data cleared',
+      type: 'generate'
+    });
+
+    refreshDashboard();
+    renderMonthMeter();
+    renderCodeTable();
+    renderReports();
+    renderLogs();
+    applyRBAC();
+    toast('All data cleared successfully', 'success');
+  }, 0);
+}
+
+// ─── USER MANAGEMENT ───
+function showPanel_users() {
+  renderUserList();
+  // Only superadmin can add admin; admin can only add staff
+  if (isSuperAdmin()) {
+    document.getElementById('modal-role').innerHTML = `
+      <option value="staff">Staff</option>
+      <option value="admin">Admin</option>
+    `;
+  } else {
+    document.getElementById('modal-role').innerHTML = `<option value="staff">Staff</option>`;
+  }
+}
+
+function renderUserList() {
+  const users = loadUsers();
+  const container = document.getElementById('user-list-container');
+  if (!users.length) {
+    container.innerHTML = '<div style="text-align:center;padding:32px;color:var(--gray-300)">No users found.</div>';
+    return;
+  }
+  container.innerHTML = users.map(u => {
+    const initials = u.name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0,2);
+    const avatarColors = { superadmin: '#5B21B6', admin: '#4342FF', staff: '#1A7A34' };
+    const bgColor = avatarColors[u.role] || '#888';
+    const roleCls = { superadmin: 'role-super', admin: 'role-admin', staff: 'role-staff' }[u.role] || 'role-staff';
+    const isMe = currentUser && u.id === currentUser.id;
+    const canDelete = !isMe && (isSuperAdmin() || (isAdmin() && u.role === 'staff'));
+    return `
+      <div class="user-card">
+        <div class="user-card-left">
+          <div class="user-avatar" style="background:${bgColor}">${initials}</div>
+          <div>
+            <div class="user-name">${u.name}${isMe ? ' <span style="font-size:10px;color:var(--gray-500)">(you)</span>' : ''}</div>
+            <div class="user-email">${u.email}</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px">
+          <span class="role-chip ${roleCls}">${roleLabel(u.role)}</span>
+          ${canDelete ? `<button class="btn btn-danger btn-sm" onclick="deleteUser('${u.id}')">Remove</button>` : ''}
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function openAddUserModal() {
+  document.getElementById('modal-name').value = '';
+  document.getElementById('modal-email').value = '';
+  document.getElementById('modal-password').value = '';
+  document.getElementById('modal-error').classList.remove('visible');
+  document.getElementById('modal-overlay').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('modal-overlay').classList.remove('open');
+}
+
+function saveNewUser() {
+  const name = (document.getElementById('modal-name').value || '').trim();
+  const email = (document.getElementById('modal-email').value || '').trim().toLowerCase();
+  const password = document.getElementById('modal-password').value || '';
+  const role = document.getElementById('modal-role').value;
+  const errEl = document.getElementById('modal-error');
+  const errMsg = document.getElementById('modal-error-msg');
+
+  const showErr = (msg) => { errMsg.textContent = msg; errEl.classList.add('visible'); };
+
+  if (!name) return showErr('Please enter a full name.');
+  if (!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return showErr('Please enter a valid email address.');
+  if (password.length < 6) return showErr('Password must be at least 6 characters.');
+
+  const users = loadUsers();
+  if (users.find(u => u.email.toLowerCase() === email)) return showErr('An account with this email already exists.');
+
+  // Role permission check
+  if (!isSuperAdmin() && role === 'admin') return showErr('You do not have permission to create Admin accounts.');
+
+  const newUser = {
+    id: 'u' + Date.now(),
+    name,
+    email,
+    passwordHash: hashPassword(password),
+    role,
+    createdAt: new Date().toISOString(),
+    createdBy: currentUser ? currentUser.id : null
+  };
+
+  users.push(newUser);
+  saveUsers(users);
+  closeModal();
+  renderUserList();
+  addLog(`New user created: ${name} (${roleLabel(role)}) by ${currentUser ? currentUser.name : 'System'}`, 'generate');
+  toast(`User "${name}" created successfully`, 'success');
+}
+
+function deleteUser(userId) {
+  const users = loadUsers();
+  const target = users.find(u => u.id === userId);
+  if (!target) return;
+  if (!confirm(`Remove user "${target.name}"? This cannot be undone.`)) return;
+  const updated = users.filter(u => u.id !== userId);
+  saveUsers(updated);
+  renderUserList();
+  addLog(`User removed: ${target.name} by ${currentUser ? currentUser.name : 'System'}`, 'generate');
+  toast(`User "${target.name}" removed`, 'success');
+}
+
+// ─── BOOT: Check for existing session ───
+(function bootAuth() {
+  // Pre-fill remembered email if saved
+  try {
+    const saved = localStorage.getItem(REMEMBER_KEY);
+    if (saved) {
+      const { email } = JSON.parse(saved);
+      if (email) {
+        document.getElementById('login-email').value = email;
+        document.getElementById('remember-me').checked = true;
+        // Focus password field since email is already filled
+        setTimeout(() => document.getElementById('login-password').focus(), 100);
+      }
+    }
+  } catch(e) {}
+
+  const session = loadSession();
+  if (session) {
+    const users = loadUsers();
+    const valid = users.find(u => u.id === session.id && u.email === session.email && u.role === session.role);
+    if (valid) {
+      currentUser = session;
+      onLoginSuccess();
+      return;
+    }
+  }
+  // No valid session — show login
+  document.getElementById('auth-overlay').style.display = 'flex';
+})();
+
+// ─── DATA STORE ───
+const DB = {
+  codes: [],
+  logs: [],
+  idCounter: 1
+};
+
+const MONTH_PREFIXES = {
+  JAN:'A1', FEB:'A2', MAR:'A3', APR:'A4', MAY:'A5', JUN:'A6',
+  JUL:'A7', AUG:'A8', SEP:'A9', OCT:'B1', NOV:'B2', DEC:'B3'
+};
+const MONTHS = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+const MONTHS_FULL = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const SUP_CHARS = 'ABCDEFGHIJKL0123456789';
+const ALPHA_NUM = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+const LIMIT = 2000;
+
+let lastGeneratedCodes = [];
+let verifiedCode = null;
+let dbPage = 1;
+let DB_PAGE_SIZE = 20;
+let selectedCodeType = 'REGULAR';
+
+// ─── INIT ───
+(function init() {
+  const now = new Date();
+  document.getElementById('header-date').textContent =
+    now.toLocaleDateString('en-US', { weekday: 'short', year: 'numeric', month: 'long', day: 'numeric' });
+
+  const yearSel = document.getElementById('gen-year');
+  for (let y = now.getFullYear() - 1; y <= now.getFullYear() + 2; y++) {
+    const o = document.createElement('option');
+    o.value = y; o.textContent = y;
+    if (y === now.getFullYear()) o.selected = true;
+    yearSel.appendChild(o);
+  }
+
+  document.getElementById('gen-month').value = MONTHS[now.getMonth()];
+
+  document.getElementById('gen-count').addEventListener('input', updatePreview);
+
+  updatePreview();
+  refreshDashboard();
+  renderMonthMeter();
+  renderCodeTable();
+  renderReports();
+})();
+
+// ─── CODE TYPE TOGGLE ───
+function selectCodeType(type) {
+  selectedCodeType = type;
+  const regOpt = document.getElementById('type-opt-regular');
+  const supOpt = document.getElementById('type-opt-sup');
+  regOpt.classList.remove('selected-regular', 'selected-sup');
+  supOpt.classList.remove('selected-regular', 'selected-sup');
+  if (type === 'REGULAR') {
+    regOpt.classList.add('selected-regular');
+  } else {
+    supOpt.classList.add('selected-sup');
+  }
+  onParamChange();
+}
+
+function onParamChange() {
+  updatePreview();
+}
+
+// ─── NAVIGATION ───
+function showPanel(id) {
+  // Auth guard
+  if (!currentUser) return;
+
+  // Role guards
+  if (id === 'users' && !isAdmin()) { toast('Access denied', 'error'); return; }
+  if (id === 'logs' && isStaff()) { toast('Access denied', 'error'); return; }
+
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('panel-' + id).classList.add('active');
+
+  const labels = { dashboard: 'Dashboard', generate: 'Generate', verify: 'Verify', codes: 'Database', reports: 'Reports', logs: 'Log', users: 'Users' };
+  document.querySelectorAll('.nav-item').forEach(n => {
+    if (n.textContent.trim().includes(labels[id] || id)) n.classList.add('active');
+  });
+
+  if (id === 'dashboard') { refreshDashboard(); renderMonthMeter(); }
+  if (id === 'codes') { dbPage = 1; renderCodeTable(); }
+  if (id === 'reports') renderReports();
+  if (id === 'logs') renderLogs();
+  if (id === 'users') showPanel_users();
+}
+
+// ─── HELPERS ───
+function randStr(chars, len) {
+  let s = '';
+  for (let i = 0; i < len; i++) s += chars[Math.floor(Math.random() * chars.length)];
+  return s;
+}
+
+function fmtDate(d) {
+  if (!d) return '—';
+  return new Date(d).toLocaleString('en-US', { month: 'short', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+}
+
+function getExistingCodes() {
+  return new Set(DB.codes.map(c => c.code));
+}
+
+function countForMonth(month, year, type) {
+  return DB.codes.filter(c => c.month === month && c.year === year && (!type || c.type === type)).length;
+}
+
+// ─── PREVIEW ───
+function updatePreview() {
+  const count = parseInt(document.getElementById('gen-count').value) || 0;
+  const month = document.getElementById('gen-month').value;
+  const year = document.getElementById('gen-year').value;
+  const prefix = MONTH_PREFIXES[month];
+  const type = selectedCodeType;
+
+  const existing = countForMonth(month, year, type);
+  let html = `Month: <strong>${month} ${year}</strong> &nbsp;|&nbsp; Prefix: <strong>${prefix}</strong>\n`;
+  html += `Type: <strong>${type}</strong> &nbsp;|&nbsp; Existing ${type}: <strong>${existing}</strong>\n`;
+
+  if (count > 0) {
+    if (type === 'REGULAR') {
+      const remaining = Math.max(0, LIMIT - existing);
+      const willGen = Math.min(count, remaining);
+      const overflow = count - willGen;
+      if (overflow > 0) {
+        html += `Will generate: <strong>${willGen}</strong> Regular + <strong>${overflow}</strong> SUP overflow`;
+      } else {
+        html += `Will generate: <strong>${count}</strong> Regular codes`;
+      }
+    } else {
+      html += `Will generate: <strong>${count}</strong> SUP codes`;
+    }
+  } else {
+    html += `Enter number of codes above`;
+  }
+
+  document.getElementById('gen-preview-text').innerHTML = html;
+}
+
+// ─── GENERATE ───
+function generateCodes() {
+  const countVal = document.getElementById('gen-count').value.trim();
+  const count = parseInt(countVal);
+  const month = document.getElementById('gen-month').value;
+  const year = parseInt(document.getElementById('gen-year').value);
+  const type = selectedCodeType;
+
+  if (!countVal || !count || count < 1) { toast('Please enter a valid number of codes', 'error'); return; }
+  if (count > 10000) { toast('Maximum 10,000 codes per batch', 'error'); return; }
+
+  const btn = document.getElementById('gen-btn');
+  const spinner = document.getElementById('gen-spinner');
+  btn.disabled = true;
+  spinner.style.display = 'inline-block';
+  btn.querySelector('.spinner').style.display = 'inline-block';
+  btn.childNodes[btn.childNodes.length - 1].textContent = ' Generating...';
+
+  setTimeout(() => {
+    try {
+      const prefix = MONTH_PREFIXES[month];
+      const existingSet = getExistingCodes();
+      const generated = [];
+      const now = new Date().toISOString();
+
+      let regCount = 0, supCount = 0;
+
+      if (type === 'REGULAR') {
+        const existing = countForMonth(month, year, 'REGULAR');
+        const remaining = Math.max(0, LIMIT - existing);
+        regCount = Math.min(count, remaining);
+        supCount = count - regCount;
+      } else {
+        supCount = count;
+      }
+
+      // Generate Regular
+      for (let i = 0; i < regCount; i++) {
+        let code, attempts = 0;
+        do { code = `${month}-${prefix}${randStr(ALPHA_NUM, 7)}`; attempts++; }
+        while (existingSet.has(code) && attempts < 1000);
+        const entry = { id: DB.idCounter++, code, type: 'REGULAR', month, year, prefix, status: 'UNUSED', generated_by: currentUser ? currentUser.name : 'System', date_generated: now, date_used: null };
+        DB.codes.push(entry); existingSet.add(code); generated.push(entry);
+      }
+
+      // Generate SUP
+      for (let i = 0; i < supCount; i++) {
+        let code, attempts = 0;
+        do { code = `${month}-SUP-${prefix}${randStr(SUP_CHARS, 5)}`; attempts++; }
+        while (existingSet.has(code) && attempts < 1000);
+        const entry = { id: DB.idCounter++, code, type: 'SUP', month, year, prefix, status: 'UNUSED', generated_by: currentUser ? currentUser.name : 'System', date_generated: now, date_used: null };
+        DB.codes.push(entry); existingSet.add(code); generated.push(entry);
+      }
+
+      lastGeneratedCodes = generated;
+      showGeneratedOutput(generated, month, year, regCount, supCount);
+      addLog(`Generated ${generated.length} codes for ${month} ${year} (Regular: ${regCount}, SUP: ${supCount})`, 'generate');
+      refreshDashboard();
+      renderMonthMeter();
+      toast(`${generated.length} codes generated successfully!`, 'success');
+
+    } catch (e) {
+      toast('Generation error: ' + e.message, 'error');
+    } finally {
+      btn.disabled = false;
+      spinner.style.display = 'none';
+      btn.innerHTML = '<div class="spinner" id="gen-spinner"></div> ⚡ Generate Codes';
+    }
+  }, 80);
+}
+
+function showGeneratedOutput(codes, month, year, regCount, supCount) {
+  // Success banner
+  const banner = document.getElementById('gen-success-banner');
+  document.getElementById('gen-success-msg').textContent = `${codes.length} codes generated successfully for ${month} ${year}`;
+  banner.classList.add('visible');
+
+  // Stats
+  const stats = document.getElementById('gen-output-stats');
+  document.getElementById('gen-out-count').textContent = codes.length;
+  document.getElementById('gen-out-type-display').textContent = supCount > 0 ? `R:${regCount} S:${supCount}` : 'REGULAR';
+  document.getElementById('gen-out-period').textContent = `${month} ${year}`;
+  stats.classList.add('visible');
+
+  // Table
+  const tbody = document.getElementById('gen-output-tbody');
+  tbody.innerHTML = codes.map(c => `
+    <tr>
+      <td class="code-cell">${c.code}</td>
+      <td><span class="type-chip type-chip-${c.type.toLowerCase()}">${c.type}</span></td>
+      <td style="font-family:var(--mono);font-size:11px">${c.month} ${c.year}</td>
+      <td><span class="badge badge-unused">UNUSED</span></td>
+      <td style="color:var(--gray-500);font-size:11px">${fmtDate(c.date_generated)}</td>
+    </tr>
+  `).join('');
+
+  document.getElementById('gen-table-section').classList.add('visible');
+  document.getElementById('gen-placeholder').style.display = 'none';
+  document.getElementById('gen-export-row').style.display = 'flex';
+}
+
+function clearGenerated() {
+  document.getElementById('gen-table-section').classList.remove('visible');
+  document.getElementById('gen-placeholder').style.display = 'block';
+  document.getElementById('gen-success-banner').classList.remove('visible');
+  document.getElementById('gen-output-stats').classList.remove('visible');
+  document.getElementById('gen-export-row').style.display = 'none';
+  document.getElementById('gen-output-tbody').innerHTML = '';
+  lastGeneratedCodes = [];
+}
+
+function clearForm() {
+  document.getElementById('gen-count').value = '';
+  selectCodeType('REGULAR');
+  clearGenerated();
+  updatePreview();
+}
+
+function copyAllCodes() {
+  const text = lastGeneratedCodes.map(c => c.code).join('\n');
+  navigator.clipboard.writeText(text).then(() => toast('Copied to clipboard!', 'success')).catch(() => toast('Copy failed', 'error'));
+}
+
+// ─── VERIFY ───
+function verifyCode() {
+  const raw = document.getElementById('verify-input').value.trim().toUpperCase();
+  if (!raw) { toast('Enter a code to verify', 'error'); return; }
+
+  const result = document.getElementById('verify-result');
+  const icon = document.getElementById('verify-icon');
+  const title = document.getElementById('verify-title');
+  const msg = document.getElementById('verify-msg');
+  const detail = document.getElementById('verify-detail');
+  const stepList = document.getElementById('step-list');
+  const idle = document.getElementById('verify-idle');
+  const markBtn = document.getElementById('mark-used-btn');
+  verifiedCode = null;
+
+  const steps = [];
+  let valid = true, failReason = '';
+
+  const regPattern = /^(JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)-[A-Z][0-9][A-Z0-9]{7}$/;
+  const supPatternStrict = /^(JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)-SUP-[A-Z][0-9][A-L0-9]{5}$/;
+
+  let codeType = null, extractedMonth = null;
+
+  if (regPattern.test(raw)) {
+    codeType = 'REGULAR'; extractedMonth = raw.split('-')[0];
+    steps.push({ ok: true, label: 'Format Check', detail: 'Valid Regular code format' });
+  } else if (supPatternStrict.test(raw)) {
+    codeType = 'SUP'; extractedMonth = raw.split('-')[0];
+    steps.push({ ok: true, label: 'Format Check', detail: 'Valid SUP code format' });
+  } else {
+    steps.push({ ok: false, label: 'Format Check', detail: 'Invalid code format' });
+    valid = false; failReason = 'INVALID CODE — NOT SYSTEM GENERATED';
+  }
+
+  let codeEntry = null;
+  if (valid) {
+    codeEntry = DB.codes.find(c => c.code === raw);
+    if (codeEntry) steps.push({ ok: true, label: 'Database Check', detail: 'Code found in system' });
+    else { steps.push({ ok: false, label: 'Database Check', detail: 'Code not found in system' }); valid = false; failReason = 'INVALID CODE — NOT SYSTEM GENERATED'; }
+  }
+
+  const currentMonth = MONTHS[new Date().getMonth()];
+  if (valid) {
+    if (extractedMonth === currentMonth) steps.push({ ok: true, label: 'Month Validation', detail: `Month matches current (${currentMonth})` });
+    else { steps.push({ ok: false, label: 'Month Validation', detail: `Code is for ${extractedMonth}, current is ${currentMonth}` }); valid = false; failReason = `INVALID — CODE IS FOR ${extractedMonth}, NOT ${currentMonth}`; }
+  }
+
+  if (valid && codeEntry) {
+    if (codeEntry.status === 'UNUSED') steps.push({ ok: true, label: 'Status Check', detail: 'Code is UNUSED — ready to accept' });
+    else if (codeEntry.status === 'USED') { steps.push({ ok: false, label: 'Status Check', detail: 'Code already used on ' + fmtDate(codeEntry.date_used) }); valid = false; failReason = 'INVALID — CODE ALREADY USED'; }
+    else { steps.push({ ok: false, label: 'Status Check', detail: 'Code is EXPIRED' }); valid = false; failReason = 'INVALID — CODE IS EXPIRED'; }
+  }
+
+  idle.style.display = 'none';
+  stepList.style.display = 'block';
+  stepList.innerHTML = steps.map(s => `
+    <div class="step-row">
+      <div class="step-icon ${s.ok ? 'ok' : 'fail'}">${s.ok ? '✓' : '✗'}</div>
+      <div>
+        <div class="step-label">${s.label}</div>
+        <div class="step-detail">${s.detail}</div>
+      </div>
+    </div>
+  `).join('');
+
+  result.className = 'verify-result visible ' + (valid ? 'valid' : 'invalid');
+  if (valid && codeEntry) {
+    icon.textContent = '✅';
+    title.textContent = 'CODE VALID';
+    msg.textContent = 'This code is authentic and has not been used.';
+    detail.innerHTML = `
+      <div class="verify-chip">Type: <span>${codeEntry.type}</span></div>
+      <div class="verify-chip">Month: <span>${codeEntry.month} ${codeEntry.year}</span></div>
+      <div class="verify-chip">Status: <span style="color:var(--success)">UNUSED</span></div>
+      <div class="verify-chip">Generated: <span>${fmtDate(codeEntry.date_generated)}</span></div>
+    `;
+    verifiedCode = codeEntry;
+    markBtn.disabled = false;
+  } else {
+    icon.textContent = '❌';
+    title.textContent = failReason || 'INVALID CODE';
+    msg.textContent = 'This code cannot be accepted.';
+    detail.innerHTML = '';
+    markBtn.disabled = true;
+  }
+
+  addLog(`Verification: ${raw} → ${valid ? 'VALID' : 'INVALID'}`, valid ? 'verify-ok' : 'verify-fail');
+}
+
+function markAsUsed() {
+  if (!verifiedCode) return;
+  verifiedCode.status = 'USED';
+  verifiedCode.date_used = new Date().toISOString();
+  addLog(`Code marked as USED: ${verifiedCode.code}`, 'use');
+  toast(`Code ${verifiedCode.code} marked as USED`, 'success');
+  document.getElementById('mark-used-btn').disabled = true;
+  verifiedCode = null;
+  const result = document.getElementById('verify-result');
+  result.className = 'verify-result visible invalid';
+  document.getElementById('verify-icon').textContent = '🔴';
+  document.getElementById('verify-title').textContent = 'CODE USED';
+  document.getElementById('verify-msg').textContent = 'This code has been marked as used and is now invalid.';
+  refreshDashboard();
+  renderCodeTable();
+}
+
+// ─── CODE TABLE ───
+function renderCodeTable() {
+  const search = (document.getElementById('db-search').value || '').toUpperCase();
+  const fm = document.getElementById('db-month').value;
+  const ft = document.getElementById('db-type').value;
+  const fs = document.getElementById('db-status').value;
+
+  let filtered = DB.codes.filter(c => {
+    // Staff only see their own codes
+    if (isStaff() && currentUser && c.generated_by !== currentUser.name) return false;
+    if (search && !c.code.includes(search)) return false;
+    if (fm && c.month !== fm) return false;
+    if (ft && c.type !== ft) return false;
+    if (fs && c.status !== fs) return false;
+    return true;
+  }).reverse();
+
+  const total = filtered.length;
+  const pageCount = Math.ceil(total / DB_PAGE_SIZE);
+  if (dbPage > pageCount) dbPage = Math.max(1, pageCount);
+  const paged = filtered.slice((dbPage - 1) * DB_PAGE_SIZE, dbPage * DB_PAGE_SIZE);
+
+  const tbody = document.getElementById('codes-tbody');
+  tbody.innerHTML = paged.length === 0
+    ? `<tr><td colspan="9" style="text-align:center;color:var(--gray-300);padding:32px">No codes found</td></tr>`
+    : paged.map(c => `
+      <tr>
+        <td class="code-cell">${c.code}<button class="copy-btn" onclick="navigator.clipboard.writeText('${c.code}').then(()=>toast('Copied!','success'))">COPY</button></td>
+        <td><span class="type-chip type-chip-${c.type.toLowerCase()}">${c.type}</span></td>
+        <td style="font-family:var(--mono);font-size:11px">${c.month}</td>
+        <td style="font-family:var(--mono);font-size:11px">${c.year}</td>
+        <td><span class="badge badge-${c.status.toLowerCase()}">${c.status}</span></td>
+        <td style="color:var(--gray-500);font-size:11px">${fmtDate(c.date_generated)}</td>
+        <td style="color:var(--gray-500);font-size:11px">${c.date_used ? fmtDate(c.date_used) : '—'}</td>
+        <td style="color:var(--gray-700);font-size:11px">${c.generated_by || '—'}</td>
+        <td>${c.status === 'UNUSED' ? `<button class="copy-btn" onclick="quickMarkUsed(${c.id})" style="color:#D97706;border-color:#F6CC6A">USE</button>` : ''}</td>
+      </tr>
+    `).join('');
+
+  document.getElementById('db-pagination-info').textContent = `Showing ${paged.length} of ${total} codes`;
+
+  const pageBtns = document.getElementById('db-page-btns');
+  if (pageCount <= 1) { pageBtns.innerHTML = ''; return; }
+  let html = `<button class="page-btn" onclick="changePage(${dbPage - 1})" ${dbPage === 1 ? 'disabled' : ''}>‹</button>`;
+  for (let p = 1; p <= Math.min(pageCount, 7); p++)
+    html += `<button class="page-btn ${p === dbPage ? 'active-page' : ''}" onclick="changePage(${p})">${p}</button>`;
+  if (pageCount > 7) html += `<button class="page-btn" style="cursor:default">…</button>`;
+  html += `<button class="page-btn" onclick="changePage(${dbPage + 1})" ${dbPage === pageCount ? 'disabled' : ''}>›</button>`;
+  pageBtns.innerHTML = html;
+}
+
+function changePage(p) {
+  const search = (document.getElementById('db-search').value || '').toUpperCase();
+  const fm = document.getElementById('db-month').value;
+  const ft = document.getElementById('db-type').value;
+  const fs = document.getElementById('db-status').value;
+  let filtered = DB.codes.filter(c => {
+    if (isStaff() && currentUser && c.generated_by !== currentUser.name) return false;
+    if (search && !c.code.includes(search)) return false;
+    if (fm && c.month !== fm) return false;
+    if (ft && c.type !== ft) return false;
+    if (fs && c.status !== fs) return false;
+    return true;
+  });
+  const pageCount = Math.ceil(filtered.length / DB_PAGE_SIZE);
+  dbPage = Math.max(1, Math.min(p, pageCount));
+  renderCodeTable();
+}
+
+function onPageSizeChange() {
+  DB_PAGE_SIZE = parseInt(document.getElementById('db-page-size').value) || 20;
+  dbPage = 1;
+  renderCodeTable();
+}
+
+function quickMarkUsed(id) {
+  const c = DB.codes.find(x => x.id === id);
+  if (!c) return;
+  c.status = 'USED'; c.date_used = new Date().toISOString();
+  addLog(`Quick-marked as USED: ${c.code}`, 'use');
+  toast(`Marked ${c.code} as USED`, 'success');
+  renderCodeTable(); refreshDashboard();
+}
+
+// ─── DASHBOARD ───
+function refreshDashboard() {
+  const total = DB.codes.length;
+  const unused = DB.codes.filter(c => c.status === 'UNUSED').length;
+  const used = DB.codes.filter(c => c.status === 'USED').length;
+  const sup = DB.codes.filter(c => c.type === 'SUP').length;
+
+  document.getElementById('stat-total').textContent = total;
+  document.getElementById('stat-unused').textContent = unused;
+  document.getElementById('stat-used').textContent = used;
+  document.getElementById('stat-sup').textContent = sup;
+
+  const now = new Date();
+  const cm = MONTHS[now.getMonth()];
+  const cy = now.getFullYear();
+  document.getElementById('cm-label').textContent = MONTHS_FULL[MONTHS.indexOf(cm)];
+  document.getElementById('cm-year').textContent = cy;
+  const cmCodes = DB.codes.filter(c => c.month === cm && c.year === cy);
+  const cmCount = cmCodes.length;
+  document.getElementById('cm-count').textContent = cmCount;
+  document.getElementById('cm-regular').textContent = cmCodes.filter(c => c.type === 'REGULAR').length;
+  document.getElementById('cm-sup-count').textContent = cmCodes.filter(c => c.type === 'SUP').length;
+  document.getElementById('cm-used').textContent = cmCodes.filter(c => c.status === 'USED').length;
+  const pct = Math.min(100, (cmCount / LIMIT) * 100);
+  const fill = document.getElementById('cm-progress');
+  fill.style.width = pct + '%';
+  fill.className = 'progress-fill' + (pct >= 90 ? ' danger' : pct >= 70 ? ' warn' : '');
+
+  const recent = [...DB.codes].reverse().slice(0, 8);
+  document.getElementById('recent-tbody').innerHTML = recent.length
+    ? recent.map(c => `
+      <tr>
+        <td class="code-cell">${c.code}</td>
+        <td><span class="type-chip type-chip-${c.type.toLowerCase()}">${c.type}</span></td>
+        <td style="font-family:var(--mono);font-size:11px">${c.month} ${c.year}</td>
+        <td><span class="badge badge-${c.status.toLowerCase()}">${c.status}</span></td>
+        <td style="color:var(--gray-500);font-size:11px">${fmtDate(c.date_generated)}</td>
+      </tr>
+    `).join('')
+    : `<tr><td colspan="5" style="text-align:center;color:var(--gray-300);padding:24px">No codes yet — generate some!</td></tr>`;
+}
+
+function renderMonthMeter() {
+  const counts = {};
+  DB.codes.forEach(c => {
+    const k = `${c.month}-${c.year}`;
+    if (!counts[k]) counts[k] = 0;
+    counts[k]++;
+  });
+  const entries = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 10);
+  const max = entries.length ? entries[0][1] : 1;
+  const meter = document.getElementById('month-meter');
+  if (!entries.length) {
+    meter.innerHTML = '<div style="color:var(--gray-300);font-size:12px;text-align:center;padding:20px">No codes generated yet</div>';
+    return;
+  }
+  meter.innerHTML = entries.map(([k, v]) => `
+    <div class="month-row">
+      <div class="month-tag">${k.split('-')[0]}</div>
+      <div class="month-bar-track"><div class="month-bar-fill" style="width:${(v / max) * 100}%"></div></div>
+      <div class="month-count">${v.toLocaleString()} codes</div>
+    </div>
+  `).join('');
+}
+
+// ─── REPORTS ───
+function renderReports() {
+  const total = DB.codes.length;
+  const used = DB.codes.filter(c => c.status === 'USED').length;
+  const sup = DB.codes.filter(c => c.type === 'SUP').length;
+  document.getElementById('rpt-util').textContent = total ? Math.round((used / total) * 100) + '%' : '0%';
+  document.getElementById('rpt-sup-rate').textContent = total ? Math.round((sup / total) * 100) + '%' : '0%';
+
+  const months = {};
+  DB.codes.forEach(c => {
+    const k = `${c.month}-${c.year}`;
+    if (!months[k]) months[k] = { month: c.month, year: c.year, regular: 0, sup: 0, used: 0, unused: 0 };
+    if (c.type === 'REGULAR') months[k].regular++; else months[k].sup++;
+    if (c.status === 'USED') months[k].used++; else months[k].unused++;
+  });
+  const entries = Object.values(months);
+  document.getElementById('rpt-months').textContent = entries.length;
+
+  const tbody = document.getElementById('report-tbody');
+  if (!entries.length) { tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;color:var(--gray-300);padding:24px">No data yet</td></tr>`; return; }
+  tbody.innerHTML = entries.sort((a, b) => (b.regular + b.sup) - (a.regular + a.sup)).map(e => {
+    const tot = e.regular + e.sup;
+    const util = tot ? Math.round((e.used / tot) * 100) : 0;
+    return `<tr>
+      <td style="font-family:var(--mono);font-weight:600">${e.month}</td>
+      <td style="font-family:var(--mono)">${e.year}</td>
+      <td style="color:var(--blue);font-weight:600">${e.regular}</td>
+      <td style="color:#D97706;font-weight:600">${e.sup}</td>
+      <td><strong>${tot}</strong></td>
+      <td style="color:var(--error)">${e.used}</td>
+      <td style="color:var(--green-dark)">${e.unused}</td>
+      <td>
+        <div style="display:flex;align-items:center;gap:8px">
+          <div style="flex:1;height:5px;background:var(--gray-100);border-radius:3px;overflow:hidden;min-width:60px;border:1px solid var(--border)">
+            <div style="height:100%;background:var(--blue);width:${util}%;border-radius:3px"></div>
+          </div>
+          <span style="font-family:var(--mono);font-size:11px">${util}%</span>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+// ─── LOGS ───
+const LOG_COLORS = {
+  generate: '#4342FF', 'verify-ok': '#1A7A34', 'verify-fail': '#D93025', use: '#D97706', default: '#888'
+};
+
+function addLog(msg, type = 'default') {
+  const now = new Date();
+  const userPrefix = currentUser ? `[${currentUser.name}] ` : '';
+  DB.logs.unshift({ time: now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' }), msg: userPrefix + msg, type });
+  if (DB.logs.length > 200) DB.logs.pop();
+}
+
+function renderLogs() {
+  const container = document.getElementById('log-container');
+  document.getElementById('log-count').textContent = DB.logs.length + ' events';
+  if (!DB.logs.length) { container.innerHTML = '<div style="color:var(--gray-300);font-size:12px;text-align:center;padding:24px">No activity yet</div>'; return; }
+  container.innerHTML = DB.logs.map(l => `
+    <div class="log-entry">
+      <div class="log-time">${l.time}</div>
+      <div class="log-dot" style="background:${LOG_COLORS[l.type] || LOG_COLORS.default}"></div>
+      <div class="log-msg">${l.msg}</div>
+    </div>
+  `).join('');
+}
+
+function clearLogs() { DB.logs = []; renderLogs(); toast('Logs cleared', 'success'); }
+
+// ─── EXPORT ───
+function toCSV(rows, headers) {
+  return [headers.join(','), ...rows.map(r => headers.map(h => r[h] ?? '').join(','))].join('\n');
+}
+
+function downloadCSV(content, name) {
+  const blob = new Blob([content], { type: 'text/csv' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name; a.click();
+  toast(`Exported ${name}`, 'success');
+}
+
+function exportCSV() {
+  if (!lastGeneratedCodes.length) { toast('No codes to export', 'error'); return; }
+  downloadCSV(toCSV(lastGeneratedCodes, ['code', 'type', 'month', 'year', 'prefix', 'status', 'date_generated']), `codes_${Date.now()}.csv`);
+}
+
+function exportFilteredCSV() {
+  const search = (document.getElementById('db-search').value || '').toUpperCase();
+  const fm = document.getElementById('db-month').value;
+  const ft = document.getElementById('db-type').value;
+  const fs = document.getElementById('db-status').value;
+  const filtered = DB.codes.filter(c => {
+    if (isStaff() && currentUser && c.generated_by !== currentUser.name) return false;
+    if (search && !c.code.includes(search)) return false;
+    if (fm && c.month !== fm) return false;
+    if (ft && c.type !== ft) return false;
+    if (fs && c.status !== fs) return false;
+    return true;
+  });
+  downloadCSV(toCSV(filtered, ['code', 'type', 'month', 'year', 'prefix', 'status', 'generated_by', 'date_generated', 'date_used']), `filtered_codes_${Date.now()}.csv`);
+}
+
+function exportFullReport() { downloadCSV(toCSV(DB.codes, ['id', 'code', 'type', 'month', 'year', 'prefix', 'status', 'generated_by', 'date_generated', 'date_used']), `full_report_${Date.now()}.csv`); }
+function exportAllCodes() { exportFilteredCSV(); }
+function exportUsedCodes() { downloadCSV(toCSV(DB.codes.filter(c => c.status === 'USED'), ['code', 'type', 'month', 'year', 'status', 'date_used']), `used_codes_${Date.now()}.csv`); }
+function exportUnusedCodes() { downloadCSV(toCSV(DB.codes.filter(c => c.status === 'UNUSED'), ['code', 'type', 'month', 'year', 'status', 'date_generated']), `unused_codes_${Date.now()}.csv`); }
+
+// ─── TOAST ───
+function toast(msg, type = 'success') {
+  const t = document.createElement('div');
+  t.className = `toast ${type}`;
+  t.innerHTML = `<span>${type === 'success' ? '✓' : '✗'}</span> ${msg}`;
+  document.getElementById('toast-container').appendChild(t);
+  setTimeout(() => { t.style.opacity = '0'; t.style.transition = 'opacity 0.3s'; setTimeout(() => t.remove(), 300); }, 3000);
+}
+
+// ─── SEED DEMO DATA ───
+(function seedDemo() {
+  const now = new Date();
+  const months = ['JAN', 'FEB', 'MAR'];
+  months.forEach((m, mi) => {
+    const y = now.getFullYear();
+    const prefix = MONTH_PREFIXES[m];
+    const set = new Set();
+    for (let i = 0; i < 15; i++) {
+      let code;
+      do { code = `${m}-${prefix}${randStr(ALPHA_NUM, 7)}`; } while (set.has(code));
+      set.add(code);
+      DB.codes.push({ id: DB.idCounter++, code, type: 'REGULAR', month: m, year: y, prefix, status: i < 5 ? 'USED' : 'UNUSED', generated_by: 'Super Admin', date_generated: new Date(y, mi, Math.floor(Math.random() * 28) + 1).toISOString(), date_used: i < 5 ? new Date().toISOString() : null });
+    }
+    for (let i = 0; i < 3; i++) {
+      let code;
+      do { code = `${m}-SUP-${prefix}${randStr(SUP_CHARS, 5)}`; } while (set.has(code));
+      set.add(code);
+      DB.codes.push({ id: DB.idCounter++, code, type: 'SUP', month: m, year: y, prefix, status: 'UNUSED', generated_by: 'Super Admin', date_generated: new Date(y, mi, Math.floor(Math.random() * 28) + 1).toISOString(), date_used: null });
+    }
+  });
+  addLog('System initialized with demo data', 'generate');
+  addLog('3 months of sample codes loaded', 'generate');
+})();
+
+refreshDashboard();
+renderMonthMeter();
+</script>
+</body>
+</html>
